@@ -1,0 +1,46 @@
+[
+  {
+    "icon": "inbox",
+    "label": "整理 Inbox",
+    "description": "分類、補 frontmatter、建立連結",
+    "prompt": "讀取 00-Inbox 裡的所有筆記，依照 CLAUDE.md 的規則用 move_note 把每一篇移到最適合的資料夾，補齊 frontmatter，並為每篇找出 2–5 篇相關筆記加上 [[連結]]。超過 5 個檔案時先列出計畫，不要直接執行。最後回報做了什麼。"
+  },
+  {
+    "icon": "web",
+    "label": "網址轉筆記",
+    "description": "抓取網頁並整理成摘要",
+    "prompt": "抓取這個網址的內容：{網址}\n整理成一篇繁體中文的摘要筆記放在 AI/來源摘要/網頁/，包含重點條列、我可以怎麼應用，frontmatter 加上 source，並連結到相關的既有筆記。",
+    "needsInput": true
+  },
+  {
+    "icon": "mail",
+    "label": "信件整理成筆記",
+    "description": "把 Gmail 信件串存進知識庫",
+    "prompt": "在 Gmail 找出關於「{寄件人或主旨}」的信件串，整理成一篇筆記：重點、需要我做的事、相關連結與附件名稱。放在最相關的專案資料夾，找不到就放 00-Inbox，並連結相關筆記。",
+    "needsInput": true,
+    "google": true
+  },
+  {
+    "icon": "meeting",
+    "label": "會議筆記",
+    "description": "從日曆活動建立會議筆記",
+    "prompt": "在 Google 日曆找到「{會議名稱}」這場會議，建立會議筆記：基本資訊、與會者、議程、我的準備（從知識庫找相關筆記並連結）、會議紀錄（留空讓我填）、待辦。檔名「YYYY-MM-DD 會議 - 會議名稱」，放在相關專案資料夾，找不到就放 00-Inbox。",
+    "needsInput": true,
+    "google": true
+  },
+  {
+    "icon": "import",
+    "label": "匯入 Google 文件",
+    "description": "把 Google Docs 轉成筆記",
+    "prompt": "在 Google Drive 找到「{文件名稱或連結}」這份 Google 文件，讀取內容並轉成 Markdown 筆記：保留標題、清單與表格，frontmatter 加上 source（文件連結），放在最適合的資料夾，並連結相關筆記。",
+    "needsInput": true,
+    "google": true
+  },
+  {
+    "icon": "health",
+    "label": "知識庫健檢",
+    "description": "找出孤立筆記與斷掉的連結",
+    "prompt": "執行 vault_health，整理出孤立筆記、斷掉的連結和缺 frontmatter 的筆記，並針對每一項提出具體修復建議。先不要修改任何檔案。",
+    "readonly": true
+  }
+]

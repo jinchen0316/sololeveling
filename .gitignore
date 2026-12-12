@@ -1,0 +1,19 @@
+# Personal data and secrets: never commit
+data/
+.env
+.env.*
+!.env.example
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Front-end (rebuilt by start-dashboard.ps1)
+node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Local tool settings
+.claude/settings.local.json

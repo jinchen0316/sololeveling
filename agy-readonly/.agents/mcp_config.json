@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "obsidian-vault-ro": {
+      "command": "C:\\Users\\gtr06\\.local\\bin\\uv.exe",
+      "args": ["--directory", "C:\\Users\\gtr06\\vault-agent", "run", "server.py"],
+      "env": { "VAULT_PATH": "C:\\Users\\gtr06\\OneDrive\\桌面\\vault", "VAULT_READONLY": "1" }
+    }
+  }
+}
