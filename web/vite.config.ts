@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
@@ -19,6 +20,8 @@ function pagesIdentity(): Plugin {
         }),
       })
     },
+    // public/ also holds the desktop version's manifest, which this build doesn't use
+    closeBundle: () => rmSync(`${import.meta.dirname}/dist-pages/manifest.webmanifest`, { force: true }),
   }
 }
 
