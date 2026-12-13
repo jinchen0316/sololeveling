@@ -211,7 +211,7 @@ export type LangInfo = {
   quizzes: number; avg: number | null; words: number; mastered: number; due: LangCard[]
 }
 export type TodayLogs = { path: string; kinds: string[]; lines: { kind: string; text: string }[] }
-export type RemoteStatus = { lan: boolean; urls: string[] }
+export type RemoteStatus = { lan: boolean; tailnet?: boolean; urls: string[] }
 export type SearchHit = { group: string; title: string; sub: string; action: "note" | "route"; target: string }
 export type Digest = {
   date: string; generated: string; focus: string[]; quests_left: string[]

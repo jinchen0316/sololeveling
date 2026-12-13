@@ -103,7 +103,7 @@ export function MobileNav({ route, onLog, onSearch, onMenu }: { route: Route; on
   )
 }
 
-/** 手機連線 (desktop): QR code that signs a phone in, and how to turn LAN access on. */
+/** 手機連線 (desktop): QR code that signs a phone in, and how to turn access on. */
 export function PhoneConnect({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [s, setS] = useState<RemoteStatus | null>(null)
   const [qr, setQr] = useState<string>("")
@@ -130,9 +130,16 @@ export function PhoneConnect({ open, onClose }: { open: boolean; onClose: () => 
             <p className="sys-glow-text flex-1 text-[18px] font-semibold">手機連線</p>
             <button type="button" onClick={onClose} className="hud-icon" aria-label="關閉"><XIcon className="size-4" /></button>
           </div>
-          {!s ? <p className="mt-6 text-[13px] text-[rgb(219_232_255/0.5)]">讀取中…</p> : !s.lan ? (
+          {!s ? <p className="mt-6 text-[13px] text-[rgb(219_232_255/0.5)]">讀取中…</p> : !s.lan && !s.tailnet ? (
             <div className="mt-5 space-y-3 text-[13.5px] leading-relaxed text-[rgb(219_232_255/0.8)]">
-              <p>現在只有這台電腦能開。要讓同一個 Wi-Fi 的手機也能用：</p>
+              <p>現在只有這台電腦能開。</p>
+              <p className="font-semibold">在外面也能用（Tailscale）</p>
+              <ol className="list-decimal space-y-1.5 pl-5">
+                <li>電腦和手機都裝 Tailscale，登入同一個帳號。</li>
+                <li>在電腦的 PowerShell 執行 <code className="text-[rgb(94_203_255)]">tailscale serve --bg 8765</code></li>
+                <li>重新打開這個面板，用手機掃 QR code。</li>
+              </ol>
+              <p className="font-semibold">只在同一個 Wi-Fi 用</p>
               <ol className="list-decimal space-y-1.5 pl-5">
                 <li>關掉目前的 dashboard。</li>
                 <li>在 vault-agent 資料夾用 PowerShell 執行 <code className="text-[rgb(94_203_255)]">./start-dashboard.ps1 -Lan</code></li>
@@ -143,7 +150,7 @@ export function PhoneConnect({ open, onClose }: { open: boolean; onClose: () => 
             </div>
           ) : (
             <div className="mt-5 space-y-3 text-[13px] text-[rgb(219_232_255/0.8)]">
-              <p>手機連上同一個 Wi-Fi，用相機掃描：</p>
+              <p>{new URL(url || location.href).hostname.endsWith(".ts.net") ? "手機開著 Tailscale，在哪裡都能連。用相機掃描：" : "手機連上同一個 Wi-Fi，用相機掃描："}</p>
               {qr && <img src={qr} alt="手機連線 QR code" className="mx-auto w-60 border border-[rgb(94_203_255/0.4)]" />}
               {s.urls.length > 1 && (
                 <div className="flex flex-wrap justify-center gap-1">
