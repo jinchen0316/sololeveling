@@ -6,6 +6,8 @@ import { RestTimerPanel } from "@/components/rest-timer"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, obsidianUrl, type Vit, type VitProfile } from "@/lib/api"
+import { STATIC } from "@/lib/features"
+import { openQuickLog } from "@/lib/quick-log"
 import { cn } from "@/lib/utils"
 
 const STATUS_LABEL = { recovering: "恢復中", ready: "可以練", fresh: "久未訓練" } as const
@@ -114,12 +116,42 @@ function ProfileForm({ d, onSaved }: { d: Vit; onSaved: () => void }) {
   )
 }
 
+const FOOD_FIELDS = [["kcal", "熱量 kcal"], ["protein", "蛋白質 g"], ["carbs", "碳水 g"], ["fat", "脂肪 g"], ["fiber", "纖維 g"], ["sodium", "鈉 mg"]] as const
+
+/** Web version: the user types a food line's numbers (from the label or an app); the same line is remembered next time. */
+function FoodForm({ food, onSaved, onClose }: { food: Vit["food"][number]; onSaved: (v: Vit) => void; onClose: () => void }) {
+  const [n, setN] = useState<Record<string, string>>(() => Object.fromEntries(FOOD_FIELDS.map(([k]) => [k, food[k] ? String(food[k]) : ""])))
+  const save = async () => {
+    try {
+      onSaved(await api.setFood(food.line, Object.fromEntries(FOOD_FIELDS.map(([k]) => [k, Number(n[k]) || 0]))))
+      onClose()
+    } catch (e) {
+      toast.error("無法儲存", { description: (e as Error).message })
+    }
+  }
+  return (
+    <form className="my-2 grid grid-cols-3 gap-2 border border-[rgb(94_203_255/0.25)] p-3" onSubmit={(e) => { e.preventDefault(); void save() }}>
+      {FOOD_FIELDS.map(([k, label]) => (
+        <label key={k} className="text-[11.5px] text-[rgb(219_232_255/0.6)]">
+          {label}
+          <input type="number" min={0} step="any" inputMode="decimal" className="hud-input mt-1 w-full" value={n[k]} onChange={(e) => setN({ ...n, [k]: e.target.value })} />
+        </label>
+      ))}
+      <div className="col-span-full flex justify-end gap-2">
+        <Button type="button" size="xs" variant="ghost" onClick={onClose}>取消</Button>
+        <Button type="submit" size="xs">儲存</Button>
+      </div>
+    </form>
+  )
+}
+
 export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean }) {
   const [d, setD] = useState<Vit | null>(null)
   const [sel, setSel] = useState<string | null>(null)
   const [pinned, setPinned] = useState(false)
   const [estimating, setEstimating] = useState(false)
   const [editProfile, setEditProfile] = useState(false)
+  const [editFood, setEditFood] = useState<number | null>(null)
 
   const load = useCallback(() => api.vit().then(setD, (e: Error) => toast.error("無法讀取", { description: e.message })), [])
   useEffect(() => {
@@ -128,7 +160,7 @@ export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean 
     return () => window.removeEventListener("focus", load)
   }, [load])
 
-  const openLog = () => api.vitLog().then((r) => (window.location.href = obsidianUrl(vaultName, r.path)))
+  const openLog = () => STATIC ? openQuickLog("運動") : api.vitLog().then((r) => (window.location.href = obsidianUrl(vaultName, r.path)))
   const estimate = async () => {
     setEstimating(true)
     try {
@@ -158,7 +190,7 @@ export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean 
             code="BODY SCAN"
             title="肌群狀態（近 7 天）"
             aside={
-              <Button size="xs" variant="outline" onClick={openLog} title="在今天的每日筆記寫「- 運動：深蹲 5x5、跑步 30 分」「- 飲食：…」「- 體重：72.5」「- 睡眠：7.5 小時」">
+              <Button size="xs" variant="outline" onClick={openLog} title={STATIC ? "記錄運動、飲食、體重、睡眠" : "在今天的每日筆記寫「- 運動：深蹲 5x5、跑步 30 分」「- 飲食：…」「- 體重：72.5」「- 睡眠：7.5 小時」"}>
                 <NotePencilIcon />
                 記錄今天
               </Button>
@@ -233,7 +265,9 @@ export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean 
             code="NUTRITION"
             title={`今日營養 · 目標：${t.goal}`}
             aside={
-              d.pending_food > 0 && (
+              STATIC ? (
+                <Button size="xs" variant="outline" onClick={() => openQuickLog("飲食")}><NotePencilIcon />記錄飲食</Button>
+              ) : d.pending_food > 0 && (
                 <Button size="xs" variant="outline" onClick={estimate} disabled={estimating || busy}>
                   <SparkleIcon />
                   {estimating ? "估算中…" : `估算 ${d.pending_food} 筆`}
@@ -255,23 +289,26 @@ export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean 
             <div className="mt-4 border-t border-[rgb(94_203_255/0.2)] pt-3">
               {d.food.length ? (
                 <ul className="space-y-1.5">
-                  {d.food.map((f) => (
-                    <li key={f.line} className="flex gap-3 text-[13px]" title={f.note}>
+                  {d.food.map((f, i) => (
+                    <li key={`${i}-${f.line}`} className="text-[13px]" title={f.note}><div className="flex items-baseline gap-3">
                       <span className="min-w-0 flex-1">{f.line}</span>
                       {f.estimated ? (
                         <span className="shrink-0 font-mono text-[12px] text-[rgb(219_232_255/0.65)] tabular-nums">
                           {Math.round(f.kcal ?? 0)} kcal · P {Math.round(f.protein ?? 0)}g
                         </span>
                       ) : (
-                        <span className="shrink-0 text-[12px] text-[rgb(219_232_255/0.4)]">待估算</span>
+                        <span className="shrink-0 text-[12px] text-[rgb(219_232_255/0.4)]">{STATIC ? "未填" : "待估算"}</span>
                       )}
+                      {STATIC && <button type="button" className="shrink-0 text-[12px] text-[rgb(94_203_255)] hover:underline" onClick={() => setEditFood(editFood === i ? null : i)}>{f.estimated ? "修改" : "填營養"}</button>}
+                      </div>
+                      {STATIC && editFood === i && <FoodForm food={f} onSaved={setD} onClose={() => setEditFood(null)} />}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[12.5px] text-[rgb(219_232_255/0.45)]">今天還沒有飲食紀錄。寫「- 飲食：午餐 雞腿便當」，再按估算。</p>
+                <p className="text-[12.5px] text-[rgb(219_232_255/0.45)]">{STATIC ? "今天還沒有飲食紀錄。按「記錄飲食」寫一筆，再填上營養數字。" : "今天還沒有飲食紀錄。寫「- 飲食：午餐 雞腿便當」，再按估算。"}</p>
               )}
-              <p className="mt-3 text-[11.5px] text-[rgb(219_232_255/0.35)]">營養數字是 AI 依常見份量估算，目標依一般建議計算，僅供參考，不是醫療建議。</p>
+              <p className="mt-3 text-[11.5px] text-[rgb(219_232_255/0.35)]">{STATIC ? "營養數字由你自己填，同樣的餐點下次會自動帶入。" : "營養數字是 AI 依常見份量估算，"}目標依一般建議計算，僅供參考，不是醫療建議。</p>
             </div>
           </Panel>
 
@@ -288,7 +325,7 @@ export function VitView({ vaultName, busy }: { vaultName: string; busy: boolean 
                       className={cn("w-full", w.minutes >= 30 ? "bg-[rgb(94_203_255)] shadow-[0_0_8px_rgb(94_203_255)]" : "bg-[rgb(94_203_255/0.25)]")}
                       style={{ height: `${Math.max(3, (w.minutes / weekMax) * 64)}px` }}
                     />
-                    <span className="sys-label text-[9px]">{"日一二三四五六"[new Date(w.day).getDay()]}</span>
+                    <span className="sys-label text-[9px]">{"日一二三四五六"[new Date(`${w.day}T00:00`).getDay()]}</span>
                   </div>
                 ))}
               </div>

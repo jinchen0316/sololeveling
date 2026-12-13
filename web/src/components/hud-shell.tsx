@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { ClockCounterClockwiseIcon, DeviceMobileIcon, ListIcon, MagnifyingGlassIcon, NotePencilIcon, PlusIcon } from "@phosphor-icons/react"
+import { ClockCounterClockwiseIcon, DeviceMobileIcon, FloppyDiskIcon, ListIcon, MagnifyingGlassIcon, NotePencilIcon, PlusIcon } from "@phosphor-icons/react"
 import { MobileNav, PhoneConnect, QuickLog } from "@/components/mobile"
 import { RestTimerDock } from "@/components/rest-timer"
 import { CommandPalette } from "@/components/command-palette"
 import { NAV, SUBTABS, THEME } from "@/components/sidebar"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { api, type LevelUp, type ThreadSummary } from "@/lib/api"
+import { STATIC } from "@/lib/features"
+import { openQuickLog } from "@/lib/quick-log"
 import { href, type Route } from "@/lib/router"
 import type { ThemePref } from "@/lib/theme"
 import { cn } from "@/lib/utils"
@@ -54,6 +56,7 @@ type Props = {
   theme: ThemePref
   onTheme: () => void
   onNewChat: () => void
+  onBackup?: () => void
   vaultName: string
   children: ReactNode
 }
@@ -161,7 +164,7 @@ function SubTabs({ view }: { view: string }) {
 }
 
 /** The 系統 theme's layout: the whole site as a holographic system interface. */
-export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName, children }: Props) {
+export function HudShell({ route, running, theme, onTheme, onNewChat, onBackup, vaultName, children }: Props) {
   const [drawer, setDrawer] = useState(false)
   const [finder, setFinder] = useState(false)
   const [logging, setLogging] = useState(false)
@@ -176,6 +179,7 @@ export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName,
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+  const log = STATIC ? () => openQuickLog() : () => setLogging(true) // the web version keeps one sheet in AppPages
   const [code, zh] = CODE[route.view] ?? ["SYSTEM", ""]
   const ThemeIcon = THEME[theme].icon
 
@@ -206,9 +210,12 @@ export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName,
         <button type="button" onClick={() => setFinder(true)} className="hud-slot hidden items-center gap-2 px-3 py-1 text-[12.5px] text-[rgb(219_232_255/0.6)] md:flex" title="全站搜尋（Ctrl+K）">
           <MagnifyingGlassIcon className="size-4" />搜尋<kbd className="font-mono text-[10.5px] opacity-60">Ctrl K</kbd>
         </button>
-        <button type="button" onClick={() => setLogging(true)} className="hud-slot hidden items-center gap-1.5 px-3 py-1 text-[12.5px] text-[rgb(255_210_120)] md:flex" title="快速記錄：運動、飲食、睡眠…">
+        <button type="button" onClick={log} className="hud-slot hidden items-center gap-1.5 px-3 py-1 text-[12.5px] text-[rgb(255_210_120)] md:flex" title="快速記錄：運動、飲食、睡眠…">
           <PlusIcon className="size-4" />記錄
         </button>
+        {STATIC ? (
+          <button type="button" onClick={onBackup} className="hud-icon" aria-label="備份" title="備份與匯入"><FloppyDiskIcon className="size-[17px]" /></button>
+        ) : <>
         <button type="button" onClick={() => setPhone(true)} className="hud-icon max-md:!hidden" aria-label="手機連線" title="手機連線">
           <DeviceMobileIcon className="size-[17px]" />
         </button>
@@ -218,6 +225,7 @@ export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName,
         <a href={href({ view: "changes" })} className="hud-icon max-md:!hidden" aria-label="變更紀錄" title="變更紀錄（還原 AI 的修改）">
           <ClockCounterClockwiseIcon className="size-[17px]" />
         </a>
+        </>}
         <button type="button" onClick={onTheme} className="hud-icon max-md:!hidden" aria-label={`外觀：${THEME[theme].label}`} title={`外觀：${THEME[theme].label}`}>
           <ThemeIcon className="size-[17px]" />
         </button>
@@ -246,10 +254,10 @@ export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName,
       </div>
 
       <CommandPalette open={finder} onClose={() => setFinder(false)} vaultName={vaultName} />
-      <QuickLog open={logging} onClose={() => setLogging(false)} />
+      {!STATIC && <QuickLog open={logging} onClose={() => setLogging(false)} />}
       <RestTimerDock hidden={["today", "vit", "skills"].includes(route.view)} />
-      <PhoneConnect open={phone} onClose={() => setPhone(false)} />
-      <MobileNav route={route} onLog={() => setLogging(true)} onSearch={() => setFinder(true)} onMenu={() => setDrawer(true)} />
+      {!STATIC && <PhoneConnect open={phone} onClose={() => setPhone(false)} />}
+      <MobileNav route={route} onLog={log} onSearch={() => setFinder(true)} onMenu={() => setDrawer(true)} />
       <Sheet open={drawer} onOpenChange={setDrawer}>
         <SheetContent side="left" className="w-[280px] gap-0 border-0 bg-transparent p-3 shadow-none [&>button]:hidden">
           <SheetTitle className="sr-only">選單</SheetTitle>

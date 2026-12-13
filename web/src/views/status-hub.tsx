@@ -16,7 +16,7 @@ export function StatusHub({ route, status, body, skills }: { route: Route; statu
     <div id={id} className="mx-auto flex max-w-[1100px] scroll-mt-2 items-center gap-3 px-4 pt-8 sm:px-6">
       <span className="hud-diamond" aria-hidden />
       <span className="sys-label sys-glow-text">{code}</span>
-      <span className="text-[14px] text-[rgb(219_232_255/0.8)]">{label}</span>
+      <span className="text-[14px] text-ink-muted">{label}</span>
       <span className="h-px flex-1 bg-[rgb(94_203_255/0.25)]" />
     </div>
   )

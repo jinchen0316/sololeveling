@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { viewEnabled } from "@/lib/features"
 
 // Tiny hash router: #/today (default), #/chat/<thread>, #/discuss/<id>, #/studio/<note>, #/graph, #/vault, #/changes/<sha>
 export type Route =
@@ -36,6 +37,7 @@ export type Route =
 
 function parse(hash: string): Route {
   const [view, ...rest] = hash.replace(/^#\/?/, "").split("/")
+  if (!viewEnabled(view)) return { view: "today" }
   const id = rest.length ? decodeURIComponent(rest.join("/")) : undefined
   switch (view) {
     case "chat":

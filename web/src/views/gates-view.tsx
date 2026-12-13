@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Bar, Gold, Monster, Rank, Win } from "@/components/world-ui"
 import type { Gate } from "@/lib/api"
+import { MAP_ENABLED } from "@/lib/features"
 import { cn } from "@/lib/utils"
 import { useWorld } from "@/lib/world"
 import { WorldMap } from "@/components/world-map"
@@ -95,8 +96,7 @@ export function GatesView() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[1100px] space-y-4 px-4 py-6 sm:px-6">
-        <WorldMap w={w} act={act} />
-
+        {MAP_ENABLED && <WorldMap w={w} act={act} />}
 
         <Win code="ACTIVE GATES" title={`進行中的傳送門（${open.length}）`} tone="danger">
           {open.length ? (

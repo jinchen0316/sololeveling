@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { MagnifyingGlassIcon } from "@phosphor-icons/react"
 import { NAV, SUBTABS } from "@/components/sidebar"
 import { api, obsidianUrl, type SearchHit } from "@/lib/api"
+import { STATIC } from "@/lib/features"
 import { href, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -71,7 +72,7 @@ export function CommandPalette({ open, onClose, vaultName }: { open: boolean; on
         <label className="flex items-center gap-3 border-b border-[rgb(94_203_255/0.25)] px-4 py-3">
           <MagnifyingGlassIcon className="size-5 text-[rgb(94_203_255)]" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey}
-            placeholder="搜尋筆記、卡片、書、公司、車、酒、知識主題、頁面…"
+            placeholder={STATIC ? "搜尋紀錄、道具、收藏、技能、傳送門、頁面…" : "搜尋筆記、卡片、書、公司、車、酒、知識主題、頁面…"}
             className="min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-[rgb(219_232_255/0.35)]" />
           <kbd className="font-mono text-[11px] text-[rgb(219_232_255/0.4)]">Esc</kbd>
         </label>
@@ -91,7 +92,7 @@ export function CommandPalette({ open, onClose, vaultName }: { open: boolean; on
             )
           })}
           {q.trim() && !items.length && <li className="px-4 py-6 text-center text-[13px] text-[rgb(219_232_255/0.45)]">找不到「{q}」</li>}
-          {!q.trim() && <li className="px-4 py-6 text-center text-[12.5px] text-[rgb(219_232_255/0.45)]">輸入關鍵字。↑↓ 選擇，Enter 開啟；筆記和卡片會在 Obsidian 打開。</li>}
+          {!q.trim() && <li className="px-4 py-6 text-center text-[12.5px] text-[rgb(219_232_255/0.45)]">輸入關鍵字。↑↓ 選擇，Enter 開啟{STATIC ? "。" : "；筆記和卡片會在 Obsidian 打開。"}</li>}
         </ul>
       </div>
     </div>,

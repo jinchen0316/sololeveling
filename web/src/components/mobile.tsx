@@ -1,29 +1,36 @@
 import { useEffect, useState } from "react"
-import { DeviceMobileIcon, ListIcon, MagnifyingGlassIcon, PenNibIcon, PlusIcon, SunHorizonIcon, XIcon } from "@phosphor-icons/react"
+import { DeviceMobileIcon, ListIcon, MagnifyingGlassIcon, PenNibIcon, PlusIcon, SunHorizonIcon, SwordIcon, XIcon } from "@phosphor-icons/react"
 import QRCode from "qrcode"
 import { toast } from "sonner"
 import { NAV } from "@/components/sidebar"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { api, type RemoteStatus, type TodayLogs } from "@/lib/api"
+import { STATIC } from "@/lib/features"
 import { href, type Route } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { notify } from "@/lib/world"
 
 const HINT: Record<string, string> = {
   運動: "深蹲 5x5 80kg、跑步 30 分", 專注: "寫報告 90 分", 睡眠: "7.5 小時", 飲食: "午餐 雞腿便當、拿鐵", 體重: "72.5",
-  旅遊: "京都：清水寺", 新聞: "來源：一句心得", 創作: "插畫 60 分", 互動: "和朋友吃飯聊天", 語言: "日文 20 分",
+  旅遊: "京都：清水寺", 新聞: "來源：一句心得", 創作: "插畫 60 分", 互動: "和朋友吃飯聊天", 語言: "日文 20 分", 學習: "讀《原子習慣》30 分",
 }
 
 /** 快速記錄: one line into today's daily note 「## 紀錄」, in the user's own words. */
-export function QuickLog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function QuickLog({ open, kind: want, onClose }: { open: boolean; kind?: string; onClose: () => void }) {
   const [d, setD] = useState<TodayLogs | null>(null)
   const [kind, setKind] = useState("運動")
   const [text, setText] = useState("")
   const [saving, setSaving] = useState(false)
   useEffect(() => {
-    if (open) api.todayLogs().then(setD, (e: Error) => toast.error(e.message))
-  }, [open])
+    if (!open) return
+    if (want) setKind(want)
+    api.todayLogs().then(setD, (e: Error) => toast.error(e.message))
+  }, [open, want])
+  const remove = async (i: number) => {
+    setD(await api.removeLog(i))
+    window.dispatchEvent(new Event("focus"))
+  }
   const save = async () => {
     if (!text.trim()) return
     setSaving(true)
@@ -51,7 +58,7 @@ export function QuickLog({ open, onClose }: { open: boolean; onClose: () => void
         </div>
         <div className="space-y-3 p-4">
           <div className="flex flex-wrap gap-1.5">
-            {(d?.kinds ?? Object.keys(HINT)).map((k) => (
+            {(d?.kinds ?? Object.keys(HINT).filter((k) => STATIC || k !== "學習")).map((k) => (
               <button key={k} type="button" onClick={() => setKind(k)} className={cn("hud-slot px-3 py-1.5 text-[13.5px]", kind === k && "on")}>{k}</button>
             ))}
           </div>
@@ -60,12 +67,17 @@ export function QuickLog({ open, onClose }: { open: boolean; onClose: () => void
               placeholder={`例如：${HINT[kind] ?? ""}`} enterKeyHint="done" />
             <Button type="submit" disabled={saving || !text.trim()}>記錄</Button>
           </form>
-          <p className="text-[11.5px] text-[rgb(219_232_255/0.45)]">寫進今天每日筆記的「## 紀錄」：「- {kind}：…」。這是你自己的紀錄，會算經驗值。</p>
+          <p className="text-[11.5px] text-[rgb(219_232_255/0.45)]">{STATIC ? "存在這個瀏覽器裡，會算經驗值。有時間的請寫分鐘或小時，例如「30 分」。" : `寫進今天每日筆記的「## 紀錄」：「- ${kind}：…」。這是你自己的紀錄，會算經驗值。`}</p>
           {d && d.lines.length > 0 && (
             <div className="border-t border-[rgb(94_203_255/0.15)] pt-3">
               <p className="sys-label mb-1.5">today</p>
               <ul className="space-y-1 text-[13px]">
-                {d.lines.map((l, i) => <li key={i}><span className="text-[rgb(94_203_255)]">{l.kind}</span>：{l.text}</li>)}
+                {d.lines.map((l, i) => (
+                  <li key={i} className="flex items-baseline gap-2">
+                    <span className="min-w-0 flex-1 break-words"><span className="text-[rgb(94_203_255)]">{l.kind}</span>：{l.text}</span>
+                    {STATIC && <button type="button" onClick={() => void remove(i)} className="shrink-0 p-1 text-[rgb(219_232_255/0.45)] hover:text-white" aria-label={`刪除 ${l.kind}：${l.text}`}><XIcon className="size-3.5" /></button>}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
@@ -78,14 +90,15 @@ export function QuickLog({ open, onClose }: { open: boolean; onClose: () => void
 /** The phone's bottom bar: the places used most on the go, plus quick log, search and the full menu. */
 export function MobileNav({ route, onLog, onSearch, onMenu }: { route: Route; onLog: () => void; onSearch: () => void; onMenu: () => void }) {
   const active = (view: string) => (NAV.find((n) => n.view === view)?.owns as readonly string[] | undefined)?.includes(route.view)
+  const second = STATIC ? { view: "gates" as const, icon: SwordIcon, label: "副本" } : { view: "writing" as const, icon: PenNibIcon, label: "工作檯" }
   const item = "flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[10.5px]"
   return (
     <nav className="sys-window !fixed inset-x-2 bottom-2 z-40 flex items-stretch px-1 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="手機導覽">
       <a href={href({ view: "today" })} className={cn(item, active("today") ? "text-[rgb(94_203_255)]" : "text-[rgb(219_232_255/0.7)]")}>
         <SunHorizonIcon className="size-5" weight={active("today") ? "fill" : "regular"} />狀態
       </a>
-      <a href={href({ view: "writing" })} className={cn(item, active("writing") ? "text-[rgb(94_203_255)]" : "text-[rgb(219_232_255/0.7)]")}>
-        <PenNibIcon className="size-5" weight={active("writing") ? "fill" : "regular"} />工作檯
+      <a href={href({ view: second.view })} className={cn(item, active(second.view) ? "text-[rgb(94_203_255)]" : "text-[rgb(219_232_255/0.7)]")}>
+        <second.icon className="size-5" weight={active(second.view) ? "fill" : "regular"} />{second.label}
       </a>
       <button type="button" onClick={onLog} className={cn(item, "text-[rgb(255_210_120)]")}>
         <span className="-mt-4 grid size-11 place-items-center rounded-full border border-[rgb(255_210_120/0.7)] bg-[rgb(7_14_30)] shadow-[0_0_16px_-2px_rgb(255_210_120/0.6)]">

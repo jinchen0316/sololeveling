@@ -1,4 +1,6 @@
-// Typed client for the FastAPI backend (dashboard.py).
+// Typed client for the FastAPI backend (dashboard.py). The web version answers the same calls in the browser (src/static/).
+import { STATIC } from "@/lib/features"
+import { staticApi } from "@/static/api"
 
 export type QuickAction = {
   icon: string
@@ -518,13 +520,14 @@ export type GraphNode = {
 export type GraphLink = { source: string; target: string }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (STATIC) throw new Error("網頁版沒有這個功能")
   const res = await fetch(path, init)
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error((body as { detail?: string }).detail || res.statusText)
   return body as T
 }
 
-export const api = {
+const http = {
   status: () => request<Status>("/api/status"),
   actions: () => request<QuickAction[]>("/api/actions"),
   threads: () => request<ThreadSummary[]>("/api/threads"),
@@ -646,6 +649,8 @@ export const api = {
     request<NlmJob>("/api/notebooklm/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   stop: () => request<{ stopped: string[] }>("/api/stop", { method: "POST" }),
 }
+
+export const api: typeof http & Pick<typeof staticApi, "setFood" | "removeLog"> = STATIC ? { ...http, ...staticApi } : (http as typeof http & typeof staticApi)
 
 export function gmailUrl(threadId?: string) {
   return threadId ? `https://mail.google.com/mail/u/0/#all/${threadId}` : "https://mail.google.com/"

@@ -56,7 +56,7 @@ function Turntable({ children }: { children: React.ReactNode }) {
 }
 
 function Car({ model, owned }: { model: string; owned: boolean }) {
-  const { scene } = useGLTF(`/models/cars/${model}.glb`, false)
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/cars/${model}.glb`, false)
   const obj = useMemo(() => {
     const c = scene.clone(true)
     c.traverse((o) => {

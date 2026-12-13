@@ -13,12 +13,17 @@ import {
   PenNibIcon,
   GhostIcon,
   NotePencilIcon,
+  FloppyDiskIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
   SunHorizonIcon,
   SunIcon,
 } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { ThreadSummary } from "@/lib/api"
+import { STATIC, viewEnabled } from "@/lib/features"
+import { openQuickLog } from "@/lib/quick-log"
 import { timeAgo } from "@/lib/format"
 import { href, type Route } from "@/lib/router"
 import type { ThemePref } from "@/lib/theme"
@@ -33,10 +38,12 @@ type Props = {
   onTheme: () => void
   onNewChat: () => void
   onNavigate?: () => void
+  onSearch?: () => void
+  onBackup?: () => void
 }
 
 // The world map: places grouped like a game menu. Secondary pages live under the one they belong to.
-export const NAV = [
+const ALL_NAV = [
   { view: "today", label: "狀態", code: "STATUS", group: "角色", icon: SunHorizonIcon, owns: ["today", "vit", "skills"] },
   { view: "shop", label: "商店", code: "SHOP", group: "角色", icon: StorefrontIcon, owns: ["shop", "showroom"] },
   { view: "gates", label: "副本", code: "DUNGEON", group: "冒險", icon: SwordIcon, owns: ["gates"] },
@@ -50,9 +57,10 @@ export const NAV = [
   { view: "cars", label: "車庫", code: "GARAGE", group: "興趣", icon: CarProfileIcon, owns: ["cars", "carcompare", "carknow", "carnews"] },
   { view: "drinks", label: "酒窖", code: "CELLAR", group: "興趣", icon: WineIcon, owns: ["drinks", "drinkknow"] },
 ] as const
+export const NAV = ALL_NAV.filter((n) => viewEnabled(n.view))
 
 /** Pages that share one menu entry switch between each other with tabs in the window's title bar. */
-export const SUBTABS: { view: string; label: string; also?: string[] }[][] = [
+const ALL_SUBTABS: { view: string; label: string; also?: string[] }[][] = [
   [{ view: "shop", label: "道具與獎勵" }, { view: "showroom", label: "收藏室" }],
   [{ view: "vault", label: "資料庫", also: ["graph", "studio", "compose"] }, { view: "cards", label: "卡片盒" }, { view: "wiki", label: "Wiki" }],
   [{ view: "cars", label: "車款圖鑑" }, { view: "carcompare", label: "比較" }, { view: "carknow", label: "汽車知識" }, { view: "carnews", label: "車壇新聞" }],
@@ -60,6 +68,7 @@ export const SUBTABS: { view: string; label: string; also?: string[] }[][] = [
   [{ view: "company", label: "企業研究" }, { view: "quant", label: "策略回測" }, { view: "paper", label: "模擬帳戶" }],
   [{ view: "hardknow", label: "知識地圖" }, { view: "books", label: "我的書架" }, { view: "research", label: "前沿動態" }],
 ]
+export const SUBTABS = ALL_SUBTABS.map((g) => g.filter((t) => viewEnabled(t.view))).filter((g) => g.length)
 
 export const THEME = {
   hud: { icon: ScanIcon, label: "系統" },
@@ -68,7 +77,7 @@ export const THEME = {
   dark: { icon: MoonIcon, label: "深色" },
 }
 
-export function Sidebar({ route, threads, activeThread, running, theme, onTheme, onNewChat, onNavigate }: Props) {
+export function Sidebar({ route, threads, activeThread, running, theme, onTheme, onNewChat, onNavigate, onSearch, onBackup }: Props) {
   const ThemeIcon = THEME[theme].icon
   return (
     <div className="flex h-full flex-col bg-canvas">
@@ -78,16 +87,21 @@ export function Sidebar({ route, threads, activeThread, running, theme, onTheme,
             <path d="M4 5l4 7 4-7" />
           </svg>
         </span>
-        <span className="text-[14px] font-semibold tracking-[-0.01em]">Vault Agent</span>
+        <span className="text-[14px] font-semibold tracking-[-0.01em]">{STATIC ? "升級系統" : "Vault Agent"}</span>
         <span className="flex-1" />
-        <Tooltip>
+        {STATIC ? (
+          <>
+            <Button variant="ghost" size="icon-sm" onClick={() => openQuickLog()} aria-label="快速記錄" title="快速記錄"><PlusIcon className="size-[17px]" /></Button>
+            <Button variant="ghost" size="icon-sm" onClick={onSearch} aria-label="搜尋" title="搜尋（Ctrl+K）"><MagnifyingGlassIcon className="size-[17px]" /></Button>
+          </>
+        ) : <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-sm" onClick={onNewChat} disabled={running} aria-label="新對話">
               <NotePencilIcon className="size-[17px]" />
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right">新對話</TooltipContent>
-        </Tooltip>
+        </Tooltip>}
       </div>
 
       <nav className="space-y-0.5 px-2 select-none" aria-label="主要導覽">
@@ -112,7 +126,7 @@ export function Sidebar({ route, threads, activeThread, running, theme, onTheme,
         })}
       </nav>
 
-      <div className="mt-6 flex min-h-0 flex-1 flex-col">
+      {STATIC ? <div className="flex-1" /> : <div className="mt-6 flex min-h-0 flex-1 flex-col">
         <h2 className="px-4.5 pb-1.5 text-[12px] font-medium text-ink-faint">最近</h2>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
           {threads === null ? (
@@ -146,11 +160,14 @@ export function Sidebar({ route, threads, activeThread, running, theme, onTheme,
             </ul>
           )}
         </div>
-      </div>
+      </div>}
 
       <div className="flex shrink-0 items-center gap-1 border-t border-line px-3 py-2">
+        {STATIC && <Button variant="ghost" size="sm" onClick={onBackup}><FloppyDiskIcon />備份</Button>}
+        {STATIC ? <span className="flex-1" /> : <>
         <span className={cn("ml-1 size-1.5 rounded-full", running ? "animate-pulse bg-caution" : "bg-positive")} aria-hidden />
         <span className="ml-1.5 flex-1 text-[12.5px] text-ink-muted">{running ? "執行中" : "待命中"}</span>
+        </>}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon-xs" onClick={onTheme} aria-label={`外觀：${THEME[theme].label}`}>

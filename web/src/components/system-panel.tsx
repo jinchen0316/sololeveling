@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react"
 import { CaretDownIcon, CheckIcon, FlameIcon, LockSimpleIcon, PlusIcon } from "@phosphor-icons/react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, obsidianUrl, type LevelUp } from "@/lib/api"
+import { STATIC } from "@/lib/features"
+import { openQuickLog } from "@/lib/quick-log"
+import { QUEST_KIND } from "@/static/game"
 import { timeAgo } from "@/lib/format"
 import { href } from "@/lib/router"
 import { Gold } from "@/components/world-ui"
@@ -142,8 +145,12 @@ export function SystemPanel({ vaultName }: { vaultName: string }) {
           {d.quests.map((q) => (
             <li key={q.id}>
               <a
-                href={q.id === "journal" ? href({ view: "writing" }) : q.id === "knowledge" ? vaultLink : obsidianUrl(vaultName, d.daily_note)}
+                href={STATIC ? "#/today" : q.id === "journal" ? href({ view: "writing" }) : q.id === "knowledge" ? vaultLink : obsidianUrl(vaultName, d.daily_note)}
                 onClick={(e) => {
+                  if (STATIC) {
+                    e.preventDefault()
+                    return openQuickLog(QUEST_KIND[q.id])
+                  }
                   if (q.id === "knowledge" || q.id === "journal") return
                   // Add the 日記 section and log lines to today's note first, then open it.
                   e.preventDefault()
@@ -166,7 +173,7 @@ export function SystemPanel({ vaultName }: { vaultName: string }) {
           <p className="mt-2 pl-7 text-[12px] text-[rgb(219_232_255/0.55)]">今天的運動：{d.exercise_today.items.join("、")}</p>
         )}
         <p className="mt-2 pl-7 text-[12px] leading-relaxed text-[rgb(219_232_255/0.42)]">
-          日記在工作檯寫；其他在每日筆記用一行記錄，例如「- 運動：跑步 30 分」。點任務會開好今天的筆記。
+          {STATIC ? "點任務就能記錄，例如「跑步 30 分」。每天的第三個任務會輪替。" : "日記在工作檯寫；其他在每日筆記用一行記錄，例如「- 運動：跑步 30 分」。點任務會開好今天的筆記。"}
         </p>
       </div>
 
@@ -257,7 +264,7 @@ export function SystemPanel({ vaultName }: { vaultName: string }) {
             </div>
           )}
           <p className="text-[12px] leading-relaxed text-[rgb(219_232_255/0.45)]">
-            {d.stats.map((s) => `${s.name}：${s.source}`).join("；")}。AI 寫的不算；每天完成所有任務另外加總等級經驗值。
+            {d.stats.map((s) => `${s.name}：${s.source}`).join("；")}。{!STATIC && "AI 寫的不算；"}每天完成所有任務另外加總等級經驗值。
           </p>
         </div>
       )}
