@@ -39,7 +39,7 @@ type Props = {
 export const NAV = [
   { view: "today", label: "狀態", code: "STATUS", group: "角色", icon: SunHorizonIcon, owns: ["today", "vit", "skills"] },
   { view: "shop", label: "商店", code: "SHOP", group: "角色", icon: StorefrontIcon, owns: ["shop", "showroom"] },
-  { view: "gates", label: "副本", code: "DUNGEON", group: "冒險", icon: SwordIcon, owns: ["gates", "chess"] },
+  { view: "gates", label: "副本", code: "DUNGEON", group: "冒險", icon: SwordIcon, owns: ["gates"] },
   { view: "shadow", label: "影子", code: "SHADOW", group: "冒險", icon: GhostIcon, owns: ["shadow", "chat", "discuss"] },
   { view: "writing", label: "工作檯", code: "WORKBENCH", group: "修練", icon: PenNibIcon, owns: ["writing", "newsletters"] },
   { view: "vault", label: "知識庫", code: "KNOWLEDGE", group: "修練", icon: BrainIcon,
@@ -54,7 +54,6 @@ export const NAV = [
 /** Pages that share one menu entry switch between each other with tabs in the window's title bar. */
 export const SUBTABS: { view: string; label: string; also?: string[] }[][] = [
   [{ view: "shop", label: "道具與獎勵" }, { view: "showroom", label: "收藏室" }],
-  [{ view: "gates", label: "地圖與傳送門" }, { view: "chess", label: "西洋棋" }],
   [{ view: "vault", label: "資料庫", also: ["graph", "studio", "compose"] }, { view: "cards", label: "卡片盒" }, { view: "wiki", label: "Wiki" }],
   [{ view: "cars", label: "車款圖鑑" }, { view: "carcompare", label: "比較" }, { view: "carknow", label: "汽車知識" }, { view: "carnews", label: "車壇新聞" }],
   [{ view: "drinks", label: "酒款圖鑑" }, { view: "drinkknow", label: "酒類知識" }],

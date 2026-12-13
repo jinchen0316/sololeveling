@@ -1,9 +1,9 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import type { Route } from "@/lib/router"
 
-// 狀態 is one page: the status overview, today's brief, the body (體質), and skills & job, one after another.
+// 狀態 is one page: the status overview, the body (體質), and skills & job, one after another.
 // #/vit and #/skills still work: they open this page scrolled to that section.
-export function StatusHub({ route, status, brief, body, skills }: { route: Route; status: ReactNode; brief: ReactNode; body: ReactNode; skills: ReactNode }) {
+export function StatusHub({ route, status, body, skills }: { route: Route; status: ReactNode; body: ReactNode; skills: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const id = route.view === "vit" ? "sec-vit" : route.view === "skills" ? "sec-skills" : null
@@ -24,7 +24,6 @@ export function StatusHub({ route, status, brief, body, skills }: { route: Route
   return (
     <div ref={scroller} className="hub-stack h-full overflow-y-auto">
       <section>{status}</section>
-      <section className="mx-auto max-w-[1100px] px-4 pt-6 sm:px-6">{brief}</section>
       {head("sec-vit", "VITALITY", "體質")}
       <section>{body}</section>
       {head("sec-skills", "SKILL", "技能與職業")}

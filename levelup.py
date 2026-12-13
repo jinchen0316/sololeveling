@@ -5,7 +5,7 @@ Eight stats, each fed by something the user writes themselves (nothing the AI wr
   力量 STR  training        「- 運動：深蹲 5x5、跑步 30 分」 in the daily note
   敏捷 AGI  time            「- 專注：寫報告 90 分」 deep-work / focused blocks
   體力 VIT  food & sleep    「- 睡眠：7.5 小時」「- 飲食：…」「- 體重：72.5」
-  智力 INT  writing         characters written in the user's own knowledge folders and the diary, plus chess games (副本),
+  智力 INT  writing         characters written in the user's own knowledge folders and the diary, plus
                             finished books and knowledge-map topics marked 懂了 (rewards.py)
   精神 MEN  travel          「- 旅遊：京都：清水寺」 lines, plus places completed on the 副本 map
   感知 PER  news intake     「- 新聞：來源：自己的一句心得」 one line per item read
@@ -67,7 +67,7 @@ def _save(d: dict) -> None:
 
 
 def award(kind: str, key: str, title: str = "") -> None:
-    """Kept for old call sites (硬知識, Wiki, roadmap). Those actions no longer earn XP."""
+    """Kept for old call sites (硬知識, Wiki). Those actions no longer earn XP."""
     return None
 
 
@@ -373,10 +373,9 @@ def view() -> dict:
     streak = run
 
     gates = game.evaluate_gates(g, metrics, ds)
-    import chess_arena  # chess games in the 副本 area train 智力
     import rewards  # finished books and topics marked 懂了 also train 智力
     activity = rewards.activity_rewards()
-    places = game.place_rewards(g) + chess_arena.rewards() + activity
+    places = game.place_rewards(g) + activity
     for r in places:
         stat_xp[r["stat"]] += int(r["xp"] * game.mods(g, r["day"])["mult"].get(r["stat"], 1.0))
     gate_xp = sum(x["reward_xp"] for x in gates if x["status"] == "cleared")

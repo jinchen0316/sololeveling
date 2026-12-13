@@ -3,7 +3,6 @@ import { ListIcon } from "@phosphor-icons/react"
 import { Toaster } from "sonner"
 import type { Prefs } from "@/components/composer"
 import { HudShell } from "@/components/hud-shell"
-import { DailyBrief } from "@/components/daily-brief"
 import { Sidebar } from "@/components/sidebar"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
@@ -23,7 +22,6 @@ import { ShadowView } from "@/views/shadow-view"
 import { WritingView } from "@/views/writing-view"
 import { LangView } from "@/views/lang-view"
 import { CardsView } from "@/views/cards-view"
-import { ChessView } from "@/views/chess-view"
 import { QuantView } from "@/views/quant-view"
 import { CompanyView } from "@/views/company-view"
 import { CarCompareView, CarKnowledgeView, CarNewsView, EncyclopediaView, HobbyKnowledgeView } from "@/views/hobby-view"
@@ -154,8 +152,7 @@ export default function App() {
             {(route.view === "today" || route.view === "vit" || route.view === "skills") && (
               <StatusHub
                 route={route}
-                status={<TodayView vaultName={vaultName} busy={busy} onAsk={startFresh} />}
-                brief={<DailyBrief vaultName={vaultName} />}
+                status={<TodayView vaultName={vaultName} />}
                 body={<VitView vaultName={vaultName} busy={busy} />}
                 skills={<SkillsView />}
               />
@@ -164,7 +161,6 @@ export default function App() {
             {route.view === "wiki" && <WikiView vaultName={vaultName} busy={busy} onAsk={startFresh} />}
             {route.view === "gates" && <GatesView />}
             {route.view === "cards" && <CardsView vaultName={vaultName} />}
-            {route.view === "chess" && <ChessView />}
             {route.view === "company" && <CompanyView id={route.id} busy={busy} />}
             {route.view === "cars" && <EncyclopediaView key="car" domain="car" openTitle={route.id} />}
             {route.view === "drinks" && <EncyclopediaView key="drink" domain="drink" openTitle={route.id} />}
@@ -236,7 +232,6 @@ export default function App() {
           theme={pref}
           onTheme={cycle}
           onNewChat={newChat}
-          onAsk={startFresh}
           vaultName={vaultName}
         >
           {views}

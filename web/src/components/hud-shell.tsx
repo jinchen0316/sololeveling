@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { createPortal } from "react-dom"
+import { useEffect, useState, type ReactNode } from "react"
 import { ClockCounterClockwiseIcon, DeviceMobileIcon, ListIcon, MagnifyingGlassIcon, NotePencilIcon, PlusIcon } from "@phosphor-icons/react"
 import { MobileNav, PhoneConnect, QuickLog } from "@/components/mobile"
 import { RestTimerDock } from "@/components/rest-timer"
@@ -10,7 +9,6 @@ import { api, type LevelUp, type ThreadSummary } from "@/lib/api"
 import { href, type Route } from "@/lib/router"
 import type { ThemePref } from "@/lib/theme"
 import { cn } from "@/lib/utils"
-import { Roadmap } from "@/views/today-view"
 import { Gold } from "@/components/world-ui"
 
 // Each place gets a system code name for its window title.
@@ -33,7 +31,6 @@ const CODE: Record<string, [string, string]> = {
   research: ["ARCHIVE", "書庫"],
   lang: ["LINGO", "語言學習"],
   cards: ["KNOWLEDGE", "知識庫"],
-  chess: ["DUNGEON", "副本"],
   writing: ["WORKBENCH", "工作檯"],
   chat: ["COMMS", "與影子通訊"],
   discuss: ["COUNCIL", "圓桌討論"],
@@ -57,56 +54,8 @@ type Props = {
   theme: ThemePref
   onTheme: () => void
   onNewChat: () => void
-  onAsk: (prompt: string) => void
   vaultName: string
   children: ReactNode
-}
-
-/** 「STANDBY」 in the top bar: opens the improvement list (what the system could do next). */
-function Standby({ running, onAsk }: { running: boolean; onAsk: (prompt: string) => void }) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (e: MouseEvent) =>
-      !box.current?.contains(e.target as Node) && !panel.current?.contains(e.target as Node) && setOpen(false)
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
-    document.addEventListener("mousedown", close)
-    document.addEventListener("keydown", esc)
-    return () => {
-      document.removeEventListener("mousedown", close)
-      document.removeEventListener("keydown", esc)
-    }
-  }, [open])
-  return (
-    <div ref={box} className="relative hidden sm:block">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="sys-label opacity-80 hover:opacity-100 hover:text-white"
-        title="接下來可以改進的"
-      >
-        {running ? "processing" : "standby"} ▾
-      </button>
-      {open && createPortal(
-        // Rendered on <body>: the top bar clips its own overflow.
-        <div ref={panel} className="sys-window rise-in !fixed top-[72px] right-4 z-50 max-h-[75vh] w-[min(600px,92vw)] !overflow-y-auto p-5 md:right-6">
-          <span className="sys-corner tl" />
-          <span className="sys-corner br" />
-          <Roadmap
-            busy={running}
-            onAsk={(p) => {
-              setOpen(false)
-              onAsk(p)
-            }}
-          />
-        </div>,
-        document.body,
-      )}
-    </div>
-  )
 }
 
 function Clock() {
@@ -212,7 +161,7 @@ function SubTabs({ view }: { view: string }) {
 }
 
 /** The 系統 theme's layout: the whole site as a holographic system interface. */
-export function HudShell({ route, running, theme, onTheme, onNewChat, onAsk, vaultName, children }: Props) {
+export function HudShell({ route, running, theme, onTheme, onNewChat, vaultName, children }: Props) {
   const [drawer, setDrawer] = useState(false)
   const [finder, setFinder] = useState(false)
   const [logging, setLogging] = useState(false)
@@ -253,7 +202,7 @@ export function HudShell({ route, running, theme, onTheme, onNewChat, onAsk, vau
           <Clock />
         </span>
         <span className="hidden h-4 w-px bg-[rgb(94_203_255/0.3)] md:block" />
-        <Standby running={running} onAsk={onAsk} />
+        <span className="sys-label hidden opacity-80 sm:block">{running ? "processing" : "standby"}</span>
         <button type="button" onClick={() => setFinder(true)} className="hud-slot hidden items-center gap-2 px-3 py-1 text-[12.5px] text-[rgb(219_232_255/0.6)] md:flex" title="全站搜尋（Ctrl+K）">
           <MagnifyingGlassIcon className="size-4" />搜尋<kbd className="font-mono text-[10.5px] opacity-60">Ctrl K</kbd>
         </button>

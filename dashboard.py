@@ -21,7 +21,6 @@ import frontmatter  # noqa: E402
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-mimetypes.add_type("application/wasm", ".wasm")  # the chess engine; Windows' registry may not know it
 mimetypes.add_type("application/manifest+json", ".webmanifest")  # the home-screen app manifest
 
 import agents  # noqa: E402
@@ -37,18 +36,15 @@ import writing  # noqa: E402
 import lang  # noqa: E402
 import curriculum  # noqa: E402
 import zettel  # noqa: E402
-import chess_arena  # noqa: E402
 import books  # noqa: E402
 import quant  # noqa: E402
 import company  # noqa: E402
 import hobby  # noqa: E402
-import digest  # noqa: E402
 import sitesearch  # noqa: E402
 import remote  # noqa: E402
 import newsletters  # noqa: E402
 import nlm  # noqa: E402
 import research  # noqa: E402
-import roadmap  # noqa: E402
 import server as vault  # noqa: E402  (reuse the MCP server's vault helpers)
 import wiki  # noqa: E402
 
@@ -778,23 +774,6 @@ async def site_search(q: str = ""):
     return await asyncio.to_thread(sitesearch.search, q)
 
 
-@app.get("/api/digest")
-async def digest_get(refresh: bool = False):
-    return await asyncio.to_thread(digest.get, refresh)
-
-
-@app.post("/api/digest/daily")
-async def digest_daily():
-    if run_lock.locked():
-        raise HTTPException(409, "任務執行中，請稍後再試")
-    d = await asyncio.to_thread(digest.get)
-    # The user's own unsaved edits go in their own commit, so they still count as their writing.
-    _commit_pending(f"手動修改 {datetime.now():%Y-%m-%d %H:%M}（寫入今日簡報前自動存檔）")
-    path = await asyncio.to_thread(digest.write_daily_note, d)
-    _commit_pending(f"agent: {datetime.now():%Y-%m-%d %H:%M} (今日簡報)")
-    return {"path": path}
-
-
 @app.get("/api/hobby/thumbs")
 async def hobby_thumbs(titles: str):
     return await asyncio.to_thread(hobby.thumbs, [t for t in titles.split("|") if t])
@@ -995,37 +974,6 @@ async def books_action(action: str, body: dict):
     return await asyncio.to_thread(books.view)
 
 
-@app.get("/api/chess")
-async def chess_view():
-    return await asyncio.to_thread(chess_arena.view)
-
-
-@app.get("/api/chess/game/{gid}")
-async def chess_game(gid: str):
-    try:
-        return chess_arena.game(gid)
-    except ValueError as e:
-        raise HTTPException(404, str(e))
-
-
-@app.post("/api/chess/review")
-async def chess_review(body: dict):
-    try:
-        return chess_arena.save_review(str(body.get("id")), dict(body.get("summary") or {}))
-    except ValueError as e:
-        raise HTTPException(404, str(e))
-
-
-@app.post("/api/chess/record")
-async def chess_record(body: dict):
-    try:
-        r = chess_arena.record(str(body.get("rank")), str(body.get("color")), str(body.get("result")),
-                               str(body.get("reason", "")), [str(m) for m in body.get("moves") or []], str(body.get("pgn", "")))
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-    return {**r, "view": await asyncio.to_thread(chess_arena.view)}
-
-
 @app.get("/api/world")
 async def world_view():
     return await asyncio.to_thread(_world)
@@ -1147,24 +1095,6 @@ async def vit_food():
         except (RuntimeError, ValueError) as e:
             raise HTTPException(502, str(e)[:300])
     return await asyncio.to_thread(vit.view)
-
-
-@app.get("/api/roadmap")
-async def roadmap_get():
-    return {**roadmap.load(), "suggest_prompt": roadmap.suggest_prompt()}
-
-
-@app.post("/api/roadmap/toggle")
-async def roadmap_toggle(body: dict):
-    try:
-        data = roadmap.toggle(int(body.get("line")), str(body.get("raw")))
-        for g in data["groups"]:
-            for it in g["items"]:
-                if it["done"] and it["line"] == int(body.get("line")):
-                    levelup.award("roadmap_done", it["title"], it["title"])
-        return {**data, "suggest_prompt": roadmap.suggest_prompt()}
-    except (ValueError, TypeError) as e:
-        raise HTTPException(409, str(e))
 
 
 @app.post("/api/newsletters/status")

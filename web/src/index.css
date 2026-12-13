@@ -471,34 +471,6 @@
 @keyframes pin-ping { from { transform: scale(0.5); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .map-pin::after { animation: none; } }
 
-/* ── chess arena (副本) ── */
-.chess-board {
-  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
-  border: 1px solid rgb(94 203 255 / 0.45);
-  box-shadow: 0 0 0 4px rgb(6 16 32), 0 0 0 5px rgb(94 203 255 / 0.2), 0 0 40px -10px rgb(94 203 255 / 0.45);
-}
-.chess-sq { position: relative; display: grid; place-items: center; container-type: size; }
-.chess-sq.light { background: rgb(150 196 235 / 0.30); }
-.chess-sq.dark { background: rgb(16 40 72 / 0.92); }
-.chess-sq.last::before { content: ""; position: absolute; inset: 0; background: rgb(255 210 120 / 0.22); }
-.chess-sq.hint::before { content: ""; position: absolute; inset: 0; background: rgb(120 230 170 / 0.32); box-shadow: inset 0 0 0 2px rgb(120 230 170 / 0.8); }
-.chess-sq.sel::before { content: ""; position: absolute; inset: 0; background: rgb(94 203 255 / 0.3); box-shadow: inset 0 0 0 2px rgb(94 203 255); }
-.chess-sq.check::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgb(255 80 90 / 0.85), rgb(255 80 90 / 0.15) 70%, transparent); }
-.chess-sq .coord { position: absolute; font: 600 10px/1 "Geist Mono Variable", monospace; color: rgb(219 232 255 / 0.5); pointer-events: none; }
-.chess-sq .coord.rank { top: 3px; left: 4px; }
-.chess-sq .coord.file { bottom: 3px; right: 4px; }
-.chess-sq .dot { position: absolute; width: 26%; height: 26%; border-radius: 50%; background: rgb(94 203 255 / 0.55); pointer-events: none; }
-.chess-sq .cap { position: absolute; inset: 6%; border-radius: 50%; border: 3px solid rgb(94 203 255 / 0.6); pointer-events: none; }
-.chess-piece {
-  position: relative; font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", sans-serif;
-  line-height: 1; cursor: grab; font-variant-emoji: text;
-}
-.chess-sq .chess-piece { font-size: 78cqh; }
-.chess-piece.white { color: #f2f8ff; text-shadow: 0 0 1px #061020, 0 0 2px #061020, 0 2px 6px rgb(94 203 255 / 0.45); }
-.chess-piece.black { color: #071426; text-shadow: 0 0 1px rgb(150 215 255), 0 0 1px rgb(150 215 255), 0 0 8px rgb(94 203 255 / 0.5); }
-.chess-promo { display: grid; place-items: center; width: 56px; height: 56px; font-size: 40px; border: 1px solid rgb(94 203 255 / 0.35); background: rgb(16 40 72 / 0.9); }
-.chess-promo:hover { border-color: rgb(94 203 255); box-shadow: 0 0 14px -3px rgb(94 203 255); }
-
 /* ── muscle map (體質) ── */
 .muscle-map { overflow: visible; filter: drop-shadow(0 0 14px rgb(94 203 255 / 0.18)); }
 .muscle-outline { pointer-events: none; fill: rgb(10 26 46 / 0.9); stroke: rgb(94 203 255 / 0.55); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -523,15 +495,6 @@
   .hud-main > div > div[class*="px-4"] { padding-left: 0.25rem; padding-right: 0.25rem; }
   .hud-input { font-size: 16px; }  /* iOS zooms into inputs smaller than 16px */
 }
-
-/* chess review arrows */
-.chess-arrow { stroke-width: 0.16; stroke-linecap: round; opacity: 0.85; }
-.chess-arrow.best { stroke: #4be3a0; }
-.chess-arrow.played { stroke: #ff6b7a; }
-.chess-arrow.threat { stroke: #ffa25a; }
-.chess-arrow-head.best { fill: #4be3a0; }
-.chess-arrow-head.played { fill: #ff6b7a; }
-.chess-arrow-head.threat { fill: #ffa25a; }
 
 /* car X-ray (汽車知識) */
 .car-xray { overflow: visible; }

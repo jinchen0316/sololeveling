@@ -44,7 +44,6 @@ def rules() -> list[dict]:
     return [
         {"what": "書架上把書標成「讀完」", "reward": f"智力 +{BOOK_XP}（寫心得再 +{BOOK_NOTE_XP}）· {BOOK_GOLD} 金"},
         {"what": "知識地圖把主題標成「懂了」", "reward": f"智力 +{KNOW_XP} · {KNOW_GOLD} 金（每天最多 {KNOW_DAILY} 個）"},
-        {"what": "西洋棋對戰", "reward": "智力 +5～150 · 金幣（每天前 5 盤）"},
         {"what": "語言測驗", "reward": "魅力 +10 起"},
         {"what": "在地圖上完成旅程", "reward": "依類別給屬性與金幣"},
     ]

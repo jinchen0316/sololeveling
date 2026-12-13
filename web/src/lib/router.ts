@@ -19,7 +19,6 @@ export type Route =
   | { view: "writing" }
   | { view: "lang" }
   | { view: "cards" }
-  | { view: "chess" }
   | { view: "books" }
   | { view: "research" }
   | { view: "company"; id?: string }
@@ -67,7 +66,6 @@ function parse(hash: string): Route {
     case "writing":
     case "lang":
     case "cards":
-    case "chess":
     case "books":
     case "research":
     case "quant":

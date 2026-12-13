@@ -96,8 +96,6 @@ export type Newsletters = {
   doc_sources: string[]
 }
 
-export type RoadmapItem = { line: number; raw: string; done: boolean; title: string; description: string }
-export type RoadmapData = { note: string; groups: { title: string; items: RoadmapItem[] }[]; total: number; done: number; suggest_prompt: string }
 
 export type Muscle = { id: string; name: string; side: "front" | "back" | "both"; load7: number; days_ago: number | null; status: "fresh" | "recovering" | "ready" }
 export type VitExercise = { text: string; match: string | null; cardio: boolean; minutes: number; sets: number; muscles: Record<string, number> }
@@ -213,21 +211,6 @@ export type LangInfo = {
 export type TodayLogs = { path: string; kinds: string[]; lines: { kind: string; text: string }[] }
 export type RemoteStatus = { lan: boolean; tailnet?: boolean; urls: string[] }
 export type SearchHit = { group: string; title: string; sub: string; action: "note" | "route"; target: string }
-export type Digest = {
-  date: string; generated: string; focus: string[]; quests_left: string[]
-  player: { level: number; rank: string; gold: number; streak: number }
-  calendar: { events: { start?: string; end?: string; title?: string }[]; todos: { text: string }[] } | null
-  training: { session: string; muscles: string[]; why: string; recovering: string[] } | null
-  reading: { reading: string[]; next: { title: string; why: string }[] } | null
-  learning: { maps: { map: string; view: string; topic: string; known: number; total: number }[] } | null
-  words: { due: { lang: string; due: number }[] } | null
-  card: { kind: "card" | "wiki"; title: string; path: string } | null
-  companies: { id: string; label: string; items: { kind: string; text: string; date: string }[] }[]
-  paper: { total: number; change: number; return: number; positions: number } | null
-  news: { title: string; link: string; source: string }[]
-  rules: { what: string; reward: string }[]
-}
-
 export type HobbyDomain = "car" | "drink"
 export type HobbyView = { groups: { name: string; items: { title: string; label: string }[] }[]; saved: string[]; compare: string[] }
 export type HobbyThumb = { title: string; thumb: string; description: string }
@@ -306,23 +289,6 @@ export type BooksData = {
   books: Book[]; counts: Record<BookStatus, number>; statuses: Record<BookStatus, string>
   recs: { at: string; profile: string; from_shelf: { id: string; why: string }[]; items: BookRec[] } | null
 }
-
-export type ChessResult = "win" | "draw" | "loss"
-export type ChessOpponent = {
-  rank: string; name: string; lore: string; elo: number; random: number; skill: number; depth: number; movetime: number; xp: number; gold: number
-  record: Record<ChessResult, number>
-}
-export type ChessGameRow = {
-  id: string; day: string; at: string; rank: string; color: "w" | "b"; result: ChessResult; reason: string
-  plies: number; xp: number; gold: number; opponent: string
-  review: ChessReviewSummary | null
-}
-export type ChessReviewSummary = { accuracy: number; blunders: number; mistakes: number; inaccuracies: number }
-export type ChessGameFull = { id: string; day: string; rank: string; color: "w" | "b"; result: ChessResult; reason: string; moves: string[] }
-export type ChessData = {
-  opponents: ChessOpponent[]; history: ChessGameRow[]; today_games: number; daily_rewarded: number; totals: Record<ChessResult, number>
-}
-export type ChessRecord = { game: ChessGameRow; xp: number; gold: number; view: ChessData }
 
 export type LangData = { langs: LangInfo[]; today_xp: number }
 export type QuizItem = { type: "choice" | "fill"; q: string; options: string[]; answer: string; explain: string }
@@ -582,13 +548,9 @@ export const api = {
   setSchedule: (s: { enabled: boolean; time?: string }) =>
     request<Schedule>("/api/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(s) }),
   newsletters: () => request<Newsletters>("/api/newsletters"),
-  roadmap: () => request<RoadmapData>("/api/roadmap"),
-  toggleRoadmap: (line: number, raw: string) =>
-    request<RoadmapData>("/api/roadmap/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ line, raw }) }),
   setNewsletter: (email: string, status: NewsletterSource["status"]) =>
     request<NewsletterSource>("/api/newsletters/status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, status }) }),
   lang: () => request<LangData>("/api/lang"),
-  chess: () => request<ChessData>("/api/chess"),
   books: () => request<BooksData>("/api/books"),
   quant: () => request<QuantData>("/api/quant"),
   companyHome: () => request<CompanyHome>("/api/company"),
@@ -599,8 +561,6 @@ export const api = {
     request<TodayLogs>("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, text }) }),
   remote: () => request<RemoteStatus>("/api/remote"),
   remoteReset: () => request<RemoteStatus>("/api/remote/reset", { method: "POST" }),
-  digest: (refresh = false) => request<Digest>(`/api/digest${refresh ? "?refresh=true" : ""}`),
-  digestToDaily: () => request<{ path: string }>("/api/digest/daily", { method: "POST" }),
   hobbyThumbs: (titles: string[]) => request<Record<string, HobbyThumb>>(`/api/hobby/thumbs?titles=${encodeURIComponent(titles.join("|"))}`),
   hobbyEntry: (title: string) => request<HobbyEntry>(`/api/hobby/entry?title=${encodeURIComponent(title)}`),
   hobbySearch: (q: string) => request<{ title: string; label: string }[]>(`/api/hobby/search?q=${encodeURIComponent(q)}`),
@@ -628,11 +588,6 @@ export const api = {
   quantReset: () => request<QuantAccount>("/api/quant/reset", { method: "POST" }),
   booksAction: (action: string, body: object) =>
     request<BooksData>(`/api/books/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  chessGame: (id: string) => request<ChessGameFull>(`/api/chess/game/${id}`),
-  chessReview: (id: string, summary: ChessReviewSummary) =>
-    request<ChessReviewSummary>("/api/chess/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, summary }) }),
-  chessRecord: (body: { rank: string; color: string; result: ChessResult; reason: string; moves: string[]; pgn: string }) =>
-    request<ChessRecord>("/api/chess/record", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   lesson: (id: string) => request<Lesson>(`/api/lang/lesson/${id}`),
   makeLesson: (lang: string, level: string, topic: string) =>
     request<Lesson>("/api/lang/lesson", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, level, topic }) }),
